@@ -1,0 +1,35 @@
+---
+title: Concatenator
+description: Local-first LLM context packaging with hash-verified bidirectional extraction.
+template: splash
+hero:
+  tagline: Pack local codebases into LLM-ready bundles—and safely extract AI edits back to disk with hash verification and VFS sandboxing.
+  actions:
+    - text: Try Browser Workbench
+      link: https://concatenator.kolla-engineering-labs.dev
+      icon: external
+      variant: primary
+    - text: Quick Start (CLI)
+      link: /start/quick-start/
+      icon: right-arrow
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Pack, prompt, and extract—without touching the cloud
+
+```bash
+# Run directly with Node 22+ (no install required)
+npx @kolla/concatenator
+
+100% local CLI and client-side Browser Mode. Your proprietary code never leaves your machine.
+
+
+Unlike one-way packers, Concatenator verifies hashes and safely writes LLM edits back to disk.
+
+
+Built-in directory traversal protection, Pre-Matter headers, and marker un-neutralization.
+
+
+v1.x is 100% free and open-source forever. Optional offline-key Pro features arrive in v2.0.
