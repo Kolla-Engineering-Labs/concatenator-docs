@@ -1,0 +1,91 @@
+---
+title: Concatenator vs. Repomix
+description: Honest comparison of Concatenator and Repomix for local CLI packing, web workflows, and round-trip edit extraction.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Repomix popularized single-command codebase packing for LLM chat subscriptions and deserves credit for shaping this category. The main architectural difference is **directionality**: Repomix focuses on one-way packing (plus MCP integration), while Concatenator treats packing and **sandboxed bidirectional extraction** as a single loop.
+
+## TL;DR — When to Choose Which
+
+* **Choose Repomix if:** You want a mature, widely adopted one-way packer, rely on its built-in MCP server workflow, or need a large ecosystem of community presets and guides right now.
+* **Choose Concatenator if:** You want to **extract AI-generated edits back to disk or a zip archive** with Pre-Matter headers, hash verification, and VFS path-traversal protection—or you want signed standalone SEA binaries (`concatenator verify`) and a client-side Browser Workbench.
+
+## Side-by-Side Capability Matrix
+
+| Dimension | Concatenator (`@kolla-labs/concatenator`) | Repomix |
+| :--- | :--- | :--- |
+| **Directionality** | Bidirectional (pack, validate, extract) | One-way (pack) |
+| **Write-back safety** | VFS sandboxing, path jailing, marker un-neutralization | N/A (manual copy-paste back) |
+| **Pre-flight integrity check** | Built-in `concatenator validate --verbose` | Token/security checks prior to packing |
+| **Distribution** | Node 22 CLI (`npx`), Ed25519-signed SEA binaries, Browser Workbench | Node CLI (`npx`), web tool, editor/MCP integrations |
+| **Output formats** | Markdown, XML, plain text | Markdown, XML, plain text, JSON (check latest Repomix docs) |
+| **Pricing model** | `v1.x` open-source free forever; optional offline-key Pro planned in `v2.0` | Open-source |
+
+## The Architectural Difference
+
+The gap shows up when a file itself contains syntax that collides with bundle delimiters—like a README containing fenced code blocks—and you want to extract LLM output safely without manual edits.
+
+<Tabs>
+  <TabItem label="Typical One-Way Bundle">
+
+````markdown
+## File: docs/example.md
+```md
+# Example
+```bash
+echo "hello"
+```
+```
+````
+
+*Problem:* Nested triple backticks break naive regex extraction when trying to reconstruct `docs/example.md` programmatically.
+
+  </TabItem>
+  <TabItem label="Concatenator Round-Trip">
+
+```bash
+# 1. Pack with Pre-Matter framing and neutralized markers
+concatenator concat -v -e node_modules,dist -o context.txt ./src
+
+# 2. Validate returned LLM bundle before touching disk
+concatenator validate --verbose edited-bundle.txt
+
+# 3. Extract safely inside the target jail (or into a zip archive)
+concatenator extract -o ./restored edited-bundle.txt
+concatenator extract --zip -o restored.zip edited-bundle.txt
+```
+
+Pre-Matter headers and marker un-neutralization keep nested fences intact, and VFS sandboxing blocks paths attempting to escape `./restored`.
+
+  </TabItem>
+</Tabs>
+
+## Command Equivalents
+
+| Task | Repomix | Concatenator |
+| :--- | :--- | :--- |
+| Pack a directory | `npx repomix` | `npx @kolla-labs/concatenator concat -o context.txt ./src` |
+| Exclude folders | Configured ignore patterns / flags | `npx @kolla-labs/concatenator concat -v -e node_modules,dist ./my-project` |
+| Validate bundle / dry run | Inspect output manually | `npx @kolla-labs/concatenator validate --verbose context.txt` |
+| Reconstruct LLM edits | *Manual copy-paste* | `npx @kolla-labs/concatenator extract -o ./restored edited-bundle.txt` |
+| Verify release binary | Standard npm checksums | `concatenator verify ./concatenator` |
+
+*(Check Repomix's official docs for current flags, as CLI options evolve.)*
+
+## Honest Tradeoffs & Limitations
+
+* **Smaller ecosystem today:** At `v0.9.9`, Concatenator is newer and has fewer community plugins, tutorials, and third-party guides than Repomix.
+* **No built-in MCP server focus:** Concatenator prioritizes local CLI round-tripping and the zero-cloud Browser Workbench rather than MCP integration.
+* **AST pruning is scheduled for `v2.0.0`:** Tree-sitter AST pruning, Git-tracked team presets, and deterministic patching are planned for the optional offline-key `v2.0.0` Pro release rather than `v1.x`.
+
+## Try It in 30 Seconds
+
+Run locally with Node 22+:
+
+```bash
+npx @kolla-labs/concatenator concat -v -e node_modules,dist -o context.txt ./my-project
+```
+
+Or open the zero-install [Browser Workbench](https://concatenator.kolla-engineering-labs.dev).

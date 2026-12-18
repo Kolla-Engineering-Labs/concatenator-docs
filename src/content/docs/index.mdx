@@ -3,7 +3,7 @@ title: Concatenator
 description: Local-first LLM context packaging with hash-verified bidirectional extraction.
 template: splash
 hero:
-  tagline: Pack local codebases into LLM-ready bundles—and safely extract AI edits back to disk with hash verification and VFS sandboxing.
+  tagline: Pack local codebases into LLM-ready bundles—and safely reconstruct edits back to disk with hash verification and VFS sandboxing.
   actions:
     - text: Try Browser Workbench
       link: https://concatenator.kolla-engineering-labs.dev
@@ -17,19 +17,30 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-## Pack, prompt, and extract—without touching the cloud
+## Pack, validate, and extract locally
 
 ```bash
-# Run directly with Node 22+ (no install required)
-npx @kolla/concatenator
+# 1. Pack a project into a single LLM-ready bundle
+npx @kolla-labs/concatenator concat -v -e node_modules,dist -o context.txt ./my-project
 
-100% local CLI and client-side Browser Mode. Your proprietary code never leaves your machine.
+# 2. Verify bundle integrity (or dry-run a directory before packing)
+npx @kolla-labs/concatenator validate --verbose context.txt
 
+# 3. Safely reconstruct AI-returned edits into a directory or zip archive
+npx @kolla-labs/concatenator extract -o ./restored edited-bundle.txt
+```
 
-Unlike one-way packers, Concatenator verifies hashes and safely writes LLM edits back to disk.
-
-
-Built-in directory traversal protection, Pre-Matter headers, and marker un-neutralization.
-
-
-v1.x is 100% free and open-source forever. Optional offline-key Pro features arrive in v2.0.
+<CardGrid stagger>
+  <Card title="Zero-Cloud by Design" icon="approve-check-circle">
+    Run via local Node 22 CLI, standalone SEA binaries, or the client-side Browser Mode Workbench. Your source code stays on your machine.
+  </Card>
+  <Card title="Bidirectional Round-Trips" icon="seti:git">
+    Built for both packing context out and extracting updated files back—either straight to a folder or packaged with <code>--zip</code>.
+  </Card>
+  <Card title="Sandboxed & Signed" icon="warning">
+    Directory traversal checks, Pre-Matter headers, marker un-neutralization, and Ed25519-signed release verification via <code>verify</code>.
+  </Card>
+  <Card title="Open-Core, No Lock-In" icon="open-book">
+    v1.x stays free and open-source. Optional local-first Pro features arrive in v2.0.0 with offline Ed25519 license keys.
+  </Card>
+</CardGrid>
